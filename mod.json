@@ -3,7 +3,7 @@
 	"gd": { "android": "GD_VERSION" },
 	"id": "teto.arma-niveles",
 	"name": "Arma Niveles",
-	"version": "v1.0.0",
+	"version": "v1.1.0",
 	"developer": "Teto",
 	"description": "Pega en el editor un nivel copiado al portapapeles"
 }
