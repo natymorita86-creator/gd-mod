@@ -12,7 +12,6 @@
 #include <Geode/utils/web.hpp>
 #include <Geode/utils/async.hpp>
 
-#include <chrono>
 #include <ctime>
 
 using namespace geode::prelude;
@@ -133,7 +132,7 @@ class $modify(ArmaMenuLayer, MenuLayer) {
 		Notification::create("Bajando el nivel...", NotificationIcon::Loading, 3.f)->show();
 		// the number at the end makes sure that it is the last version and not a stored one
 		auto url = fmt::format("{}?t={}", LEVEL_URL, std::time(nullptr));
-		async::spawn(web::WebRequest().timeout(std::chrono::seconds(90)).get(std::move(url)), [](web::WebResponse response) {
+		async::spawn(web::WebRequest().get(std::move(url)), [](web::WebResponse response) {
 			s_busy = false;
 			openLevel(response);
 		});
