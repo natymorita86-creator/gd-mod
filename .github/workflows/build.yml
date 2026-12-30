@@ -1,0 +1,33 @@
+name: Compilar
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        version:
+          - { gd: "2.2081", sdk: "5.11.2" }
+          - { gd: "2.2091", sdk: "6.2.0" }
+        target: [Android32, Android64]
+    name: GD ${{ matrix.version.gd }} ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sed -i 's/GEODE_SDK/${{ matrix.version.sdk }}/; s/GD_VERSION/${{ matrix.version.gd }}/' mod.json && cat mod.json
+      - uses: geode-sdk/build-geode-mod@main
+        id: build
+        with:
+          target: ${{ matrix.target }}
+      - run: |
+          mkdir out
+          for f in $(find "${{ steps.build.outputs.build-output }}" -name '*.geode'); do cp "$f" "out/arma-niveles-GD${{ matrix.version.gd }}-${{ matrix.target }}.geode"; done
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GD${{ matrix.version.gd }}-${{ matrix.target }}
+          path: out
