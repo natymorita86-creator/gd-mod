@@ -31,3 +31,32 @@ jobs:
         with:
           name: GD${{ matrix.version.gd }}-${{ matrix.target }}
           path: out
+  publicar:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: in }
+      - name: Juntar 32 y 64 bits en un solo archivo por version
+        run: |
+          python3 - <<'P'
+          import zipfile, glob, json
+          for gd in ("2.2081", "2.2091"):
+              seen = set()
+              name = f"arma-niveles-GD{gd}.geode"
+              with zipfile.ZipFile(name, "w", zipfile.ZIP_DEFLATED) as z:
+                  for arch in ("Android32", "Android64"):
+                      i = zipfile.ZipFile(glob.glob(f"in/GD{gd}-{arch}/*.geode")[0])
+                      for m in i.namelist():
+                          if m not in seen:
+                              seen.add(m); z.writestr(m, i.read(m))
+              libs = [s for s in seen if s.endswith(".so")]
+              info = json.loads(zipfile.ZipFile(name).read("mod.json"))
+              print(name, libs, info["geode"], info["gd"])
+              assert len(libs) == 2
+          P
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete ultimo -R $GITHUB_REPOSITORY --yes --cleanup-tag || true
+          sleep 3
+          gh release create ultimo *.geode -R $GITHUB_REPOSITORY --target $GITHUB_SHA --title "Arma Niveles" --notes "Baja el que tenga la version de tu Geometry Dash."
